@@ -1,0 +1,8 @@
+{
+  "place": "none",
+  "title": "Follow agent",
+  "palette": [
+    { "title": "Follow agent: on/off", "command": "agent-follow.toggle", "words": "follow agent editor watch" },
+    { "title": "Follow agent: resume", "command": "agent-follow.resume", "words": "follow agent editor watch" }
+  ]
+}

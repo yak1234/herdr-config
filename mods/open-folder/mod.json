@@ -1,0 +1,6 @@
+{
+  "place": "none",
+  "title": "Open Folder",
+  "overlay": { "kind": "popup", "at": "top", "offset": 40, "width": 300, "height": 52 },
+  "palette": [{ "title": "Open Folder…", "command": "mod.open", "args": { "name": "open-folder" }, "words": "open folder project space workspace" }]
+}

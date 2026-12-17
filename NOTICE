@@ -1,0 +1,29 @@
+herdr-config
+Copyright 2026 yak1234
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This repository includes files from:
+
+- Herdr (https://herdr.dev), Apache License 2.0.
+- Herdr Power Tools (https://github.com/stefanoginella/herdr-powertools),
+  Copyright 2026 Stefano Ginella, Apache License 2.0, which itself includes
+  modified copies of Herdr mods (see that repository's NOTICE).
+  Power Tools mods here: agent-usage, back-and-forward, database-explorer,
+  editor-links, file-editor, file-explorer, git-diff, git-panel, go-to,
+  go-to-file, hide-names, machine-stats, mark-agents-unread, pane-menu,
+  pane-names, powertools-settings, project-search, quick-actions, side-names,
+  spaces-sidebar, tabs-names, toast-names, and layouts/herdr-powertools.json.
+
+Changes made in this repository:
+
+- file-editor: Vim keys (vim.js, vimkeys.js), go to definition and a symbol
+  list (symbols.js), extra palette entries. Marked "Local addition".
+- file-explorer: always shows the space's own folder. Marked "Local change".
+- tabs-names: a space opens with the Files panel unless another panel was
+  chosen there. Marked "Local change".
+- layouts/herdr-ide.json: derived from herdr-powertools.json (Files left,
+  editor in the middle, agent on the right, OpenSpec status item).
+
+Written for this repository: agent-follow, code-symbols, editor-left,
+open-folder, openspec-board.
