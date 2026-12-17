@@ -18,9 +18,13 @@ The script copies `keys.json`, `settings.json`, `layouts/`, `themes/` and `mods/
 `~/.config/herdr-app`, backing up anything it replaces to `~/.config/herdr-app.backup-<date>`.
 Mods that ship with Herdr are not included; the app installs those itself.
 
+It also installs `claude-skill/herdr/` into `~/.claude/skills/herdr`: a Claude Code skill that
+knows this setup (how to change layouts and mods, the local Power Tools patches, how to test).
+Open Claude Code anywhere and mention Herdr to use it.
+
 ## Update this repo from a computer
 
-Copy changed files from `~/.config/herdr-app` back here, then commit and push.
+Copy changed files from `~/.config/herdr-app` (and `~/.claude/skills/herdr`) back here, then commit and push.
 
 ## What's here
 

@@ -1,0 +1,70 @@
+---
+name: herdr
+description: Use when the user mentions Herdr, herdr-app or hc, or asks to change, inspect or fix their Herdr window - layouts, panels, mods, themes, keys, spaces, tabs, splits - or to start, read or message agents running in Herdr.
+---
+
+# Herdr
+
+The user runs the **Herdr desktop app**: `herdr-app` controls the window, `hc` (herdr-core) runs terminals and agents. The similarly named `herdr` CLI (`herdr pane`, `herdr agent`, `HERDR_ENV`) is an older, separate terminal multiplexer. Do not use its commands here.
+
+## Read the installed manuals first
+
+They match the installed version, so trust them over memory and over this file.
+
+| Task | Read |
+|---|---|
+| Tabs, spaces, splits, focus, screenshots | `herdr-app --skill`, `herdr-app commands` |
+| Start, message, wait on or read agents and programs | `hc --skill` |
+| Layouts, mods, themes, keys, settings | `~/.config/herdr-app/AGENTS.md`, and `AGENTS.local.md` if present |
+| Mod API | `~/.config/herdr-app/herdr.d.ts`, `gpui-kit.d.ts` |
+
+AGENTS.md is long: list headings with `grep -n '^#'`, then read the sections you need in full.
+
+## Workflow
+
+1. Inspect: `herdr-app ls`, `herdr-app status`.
+2. Back up any layout or mod file before editing it. Never edit shipped ones; clone them.
+3. Make the change. Edits apply live.
+4. Verify: `herdr-app check <mod folder>`, `herdr-app status` (errors), then `herdr-app shot <file.png>` and look at the picture. A passing check does not prove the screen is right.
+5. Test the real interaction, such as switching tabs back and forth, not just the first state.
+
+The user may be typing in the window. Keep tab and layout switching to a minimum, close only tabs you created, and return to the tab they were on. Closing a terminal's tab ends its program.
+
+## This setup
+
+- Active layout: `herdr-ide`, a copy of `herdr-powertools` (github.com/stefanoginella/herdr-powertools, Apache-2.0, copied by hand without herdr-pkg and without spotify-mini). Files panel on the left (300 px), editor in the middle, agent on the right. Keep the layout's `cloned_from` as its original object or the layout fails to apply.
+- `mods/editor-left` (0 px block in `status-row`) swaps a newly opened `file-editor` pane left of its neighbour, because `pane.split` only takes "right" or "down". `mods/open-folder` (Cmd+Shift+O) opens a folder as a space via `pickFolder`.
+- The user does not want Zed or Neovim. Build Vim/AstroNvim-style editing natively in Herdr mods. Old `zed-*` mods may still be installed locally; leave them out of anything published (that repo has no license).
+- Mod key handlers cannot be tested by posting macOS key events (no Accessibility permission). Use a mod's scripted command, or ask the user to press the keys.
+- Building a panel, pane, dialog or status item? Read `powertools-ui.md` (in this skill folder) first: where UIs live, shared-state requests, toolbar buttons, the look (sizes, theme tokens, icons, ui.js kits) and a new-panel recipe.
+
+## Local changes to Power Tools mods (reapply after updating Power Tools)
+
+- `mods/file-explorer/main.js` `location()`: Files always shows the active space's folder.
+- `mods/tabs-names/main.js` `syncPanel()`: switching to a space shows the Files panel unless another panel was chosen there (stored per space in its localStorage `panels`).
+- `mods/file-editor`: Vim keys. `vim.js` is our own engine (pure, tested in `vim.test.js` with `node --test`); `vimkeys.js` maps keys, the Space menu and `:` commands; hooks in `main.js` (`vimKey` in `typed()`, `vimEscape` in the escape command, `vimStatus` in `statusBar()`). Palette "Editor: Vim Keys On/Off". Test without a keyboard: `herdr-app do "file-editor.vim-open /path"` (send twice if the editor is new; a new editor pane takes ~8 s to start), then `herdr-app do "file-editor.vim-keys j d d : w enter"`.
+- `mods/file-editor`: go to definition (`symbols.js`: text-based symbols + ripgrep `defPattern`; methods `definition`, `symbolList`, `jumpTo`, `jumpBack`). Keys: Vim `gd`, `Ctrl-O`, `Space s`; F12 / Shift+F12 in keys.json. The picker is `mods/code-symbols`.
+- Each patched file has a `.bak-*` backup beside it locally.
+
+## Our own mods
+
+- `mods/agent-follow` (status-bar block): while the shown tab's agent is working, opens each file it changes in the File Editor via shared `file-editor.open` (`keep`, `temporary`). Helper tests: copy the .js files to a scratch folder with `{"type":"module"}` and run `node --test`.
+
+## Layout pitfalls
+
+- A terminal shown in two places appears doubled, and the copies can fight over its size and garble text. Show each terminal once.
+- An `{ "agent": "focused" }` block jumps to the agent's own tab when focused through `pane.focus`, hiding the open file. Use `{ "terminal": "<address>" }` to keep the current tab.
+- Changing the layout from a mod's `render()` can act on an old `layout()`. Use `cx.timer.after(1, ...)`, re-read `layout()`, then check again shortly after.
+
+## OpenSpec board (mods/openspec-board, built 2026-12-17)
+
+- Cmd+Shift+K or palette "OpenSpec: Board" (or click "N to archive" in the status bar; block `openspec-status` in `layouts/herdr-ide.json`).
+- Files: `openspec.js` pure logic (tests: copy with `openspec.test.mjs` + `{"type":"module"}` package.json, `node --test`), `ops.js` CLI (finds `openspec` once via a login shell), `main.js` roles by `props.part`: status / board / confirm / propose. Local only (not in the repo): DESIGN.md, PLAN.md, progress.md.
+- Test commands (reach the status item): `openspec-board.open <folder>`, `.propose <folder>`. (ask/go/idea/start were removed after review: they could archive without a click.)
+- Never test archiving on real projects: `cp -R <proj>/openspec <scratch>/x/` and `git init` there first.
+- Gotchas: openspec 1.12 archive errors are `{status:[{severity:"error",message}]}`; `Input.new(state)` not `Input(state)`; `InputState.new({placeholder})`, event "submit"; closures assigned in render aren't visible to command handlers (use methods); `tab.new {focus:false}` keeps the user's tab; Claude asks "trust this folder?" in a new folder before taking the task.
+
+## Backup repo (public): github.com/yak1234/herdr-config, local ~/Documents/herdr-config
+
+- Holds this skill (`claude-skill/herdr/`), keys.json, settings.json, layouts (herdr-ide, herdr-powertools), themes, and every mod not in installed.json except zed-* (Zed layout repo has no license: never publish those). `./install.sh` copies into ~/.config/herdr-app and ~/.claude/skills/herdr with a dated backup and runs `layout.switch herdr-ide`.
+- To update: copy changed files from ~/.config/herdr-app (and this skill folder) into the repo (skip *.bak*, progress.md, PLAN/DESIGN/mockup with project names), scan for home paths/emails, commit as yak1234 <73138225+yak1234@users.noreply.github.com>, push.

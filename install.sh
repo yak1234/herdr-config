@@ -23,7 +23,12 @@ for m in "$src"/mods/*/; do
   rm -rf "$dst/mods/$name"
   cp -R "$m" "$dst/mods/$name"
 done
-echo "Installed into $dst (old files backed up in $backup)."
+# The Claude Code skill that knows this setup.
+skill="$HOME/.claude/skills/herdr"
+if [ -d "$skill" ]; then mkdir -p "$backup/claude-skill"; cp -R "$skill" "$backup/claude-skill/"; fi
+mkdir -p "$skill"
+cp "$src"/claude-skill/herdr/* "$skill/"
+echo "Installed into $dst and $skill (old files backed up in $backup)."
 if command -v herdr-app >/dev/null 2>&1; then
   herdr-app do layout.switch '{"name":"herdr-ide"}' >/dev/null 2>&1 && echo "Switched to the herdr-ide layout." || echo "Open Herdr and pick the herdr-ide layout."
 else
