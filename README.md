@@ -22,6 +22,33 @@ It also installs `claude-skill/herdr/` into `~/.claude/skills/herdr`: a Claude C
 knows this setup (how to change layouts and mods, the local Power Tools patches, how to test).
 Open Claude Code anywhere and mention Herdr to use it.
 
+## Or let an agent do it
+
+Paste this into Claude Code (or any coding agent) on the new computer:
+
+```text
+Set up my Herdr desktop app from https://github.com/yak1234/herdr-config.
+
+1. Clone it to ~/Documents/herdr-config (or `git pull` if it is already there) and read README.md,
+   NOTICE and install.sh before running anything.
+2. Check Herdr is installed: `herdr-app status`. If it is not, stop and tell me to install it
+   from https://herdr.dev and open it once.
+3. Run ./install.sh. It backs up whatever it replaces to ~/.config/herdr-app.backup-<date>.
+4. Check every mod loads: run `herdr-app check ~/.config/herdr-app/mods/<name>` for each folder in
+   the repo's mods/, then `herdr-app status` and confirm "errors" is empty. If a mod fails because
+   this Herdr version differs, read ~/.config/herdr-app/AGENTS.md and herdr.d.ts and fix only that
+   mod, keeping a backup.
+5. Make sure herdr-ide is the active layout: `herdr-app do layout.switch '{"name":"herdr-ide"}'`.
+   Take a screenshot with `herdr-app shot` and check the Files panel is on the left, the editor in
+   the middle and the status bar at the bottom.
+6. Check the tools the mods use: `rg` (ripgrep, for go to definition) and `openspec` (for the
+   OpenSpec board). Tell me which are missing and the install command for this computer; don't
+   install them without asking.
+7. Report: what was installed, what was backed up and where, any errors, and anything you skipped.
+
+Don't push to the repo, don't delete the backup, and don't touch Herdr's own mods.
+```
+
 ## Update this repo from a computer
 
 Copy changed files from `~/.config/herdr-app` (and `~/.claude/skills/herdr`) back here, then commit and push.
