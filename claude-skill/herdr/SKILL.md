@@ -83,7 +83,7 @@ The user may be typing in the window. Keep tab and layout switching to a minimum
 ## Agents seeing what you edit (2026-12-19)
 
 - Claude Code: `claudecode.nvim` in LazyVim (`~/.config/nvim-lazyvim/lua/plugins/claudecode.lua`) starts an IDE server with Neovim (lock files in `~/.claude/ide/*.lock`, one per LazyVim, with its workspace folder). `autoConnectIde: true` is set in `~/.claude.json`, but Claude only auto-connects if LazyVim was already running when Claude started; otherwise type `/ide` in Claude. Connected, Claude sees the selection and open file, and its diffs open in LazyVim (`Space a a` accept, `Space a d` deny).
-- Codex and Cursor have no Neovim IDE integration (their IDE extensions are VS Code family only). For them, follow mode is the integration.
+- Codex and Cursor have no Neovim IDE integration (their IDE extensions are VS Code family only). Follow mode works for them (any agent Herdr tracks). For selections: `~/.config/nvim-lazyvim/lua/plugins/herdr-agent.lua` (repo: `nvim/lua/plugins/`): `Space a x` (visual: selection with `@path:Lx-Ly`; normal: line ref), `Space a X` (file ref). It finds the agent terminal in the same Herdr tab via `hc get $HC_TERMINAL_ID` label `herdr.tab`, copies to the clipboard, `herdr-app do pane.focus {terminal}` + `terminal.paste` (no Enter; `hc send` always presses Enter), then restores the clipboard. A LazyVim started before this file existed needs a restart to get the keys.
 
 ## LazyVim and the Files panel: how opening works (rewritten 2026-12-18 after a bug)
 

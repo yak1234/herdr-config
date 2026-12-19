@@ -28,6 +28,12 @@ skill="$HOME/.claude/skills/herdr"
 if [ -d "$skill" ]; then mkdir -p "$backup/claude-skill"; cp -R "$skill" "$backup/claude-skill/"; fi
 mkdir -p "$skill"
 cp "$src"/claude-skill/herdr/* "$skill/"
+# LazyVim helper: send a selection to the agent beside it (only if a LazyVim config exists).
+lv="$HOME/.config/nvim-lazyvim/lua/plugins"
+if [ -d "$lv" ]; then
+  [ -e "$lv/herdr-agent.lua" ] && cp "$lv/herdr-agent.lua" "$backup/"
+  cp "$src/nvim/lua/plugins/herdr-agent.lua" "$lv/"
+fi
 echo "Installed into $dst and $skill (old files backed up in $backup)."
 if command -v herdr-app >/dev/null 2>&1; then
   herdr-app do layout.switch '{"name":"herdr-ide"}' >/dev/null 2>&1 && echo "Switched to the herdr-ide layout." || echo "Open Herdr and pick the herdr-ide layout."

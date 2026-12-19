@@ -67,6 +67,7 @@ ignored by git.
 | openspec-board | Cmd+Shift+K: OpenSpec changes as a kanban with each process step, drag to archive, "N to archive" in the status bar, New proposal in a fresh agent tab |
 | tabs-names | Power Tools tab bar; Cmd+Shift+E / the Editor button open LazyVim beside the agent (or jump between them) |
 | file-editor | Power Tools editor plus Vim keys (`Space` menu, `:w`, `gd`, `Ctrl-O`), F12 go to definition, Shift+F12 symbols |
+| nvim/…/herdr-agent.lua | LazyVim: `Space a x` sends the selection (or line) to the agent beside it in Herdr (Codex, Claude, Pi), `Space a X` the file; pasted, not submitted |
 | code-symbols | The symbol / definition picker |
 | agent-follow | The editor follows the file the agent is editing |
 | editor-left, open-folder | Opens LazyVim in the first tab of each project space and keeps editors on the left; Cmd+Shift+O opens a folder as a space |
