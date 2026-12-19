@@ -62,7 +62,7 @@ Copy changed files from `~/.config/herdr-app` (and `~/.claude/skills/herdr`) bac
 | file-editor | Power Tools editor plus Vim keys (`Space` menu, `:w`, `gd`, `Ctrl-O`), F12 go to definition, Shift+F12 symbols |
 | code-symbols | The symbol / definition picker |
 | agent-follow | The editor follows the file the agent is editing |
-| editor-left, open-folder | Moves a new LazyVim (or file editor) pane to the left; Cmd+Shift+O opens a folder as a space |
+| editor-left, open-folder | Opens LazyVim in the first tab of each project space and keeps editors on the left; Cmd+Shift+O opens a folder as a space |
 
 Needs: Neovim with a LazyVim config in `~/.config/nvim-lazyvim` (the editor key starts it with
 `NVIM_APPNAME=nvim-lazyvim`), `rg` (ripgrep) for go to definition, `openspec` for the board.
