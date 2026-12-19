@@ -9,7 +9,7 @@
 //   "propose"  the new-proposal form, props { root, back }
 import { View, div, svg } from "gpui-kit";
 import { h_flex, v_flex, InputState, Input, ScrollHandle } from "gpui-base";
-import { props, theme, settings, checking, openOverlay, closeOverlay, setShared, shared, watchFolder, notify, run, focused, agents as liveAgents, spaces, nextCommand } from "herdr";
+import { props, theme, settings, checking, openOverlay, closeOverlay, setShared, shared, watchFolder, notify, run, focused, agents as liveAgents, spaces, nextCommand, pickFolder } from "herdr";
 import { COLUMNS, canArchive, reminderCount, unticked, proposalPrompt } from "./openspec.js";
 import * as ops from "./ops.js";
 
@@ -86,6 +86,7 @@ export default class OpenSpecBoard extends View {
 
   // ---- board
   initBoard(cx) {
+    this.space = this.p.root ? null : ops.spaceFolder(); // set when this is the active space's board
     this.root = this.p.root ?? ops.root();
     this.bump = shared(CHANGED);
     this.reload(cx);
@@ -108,12 +109,13 @@ export default class OpenSpecBoard extends View {
   }
 
   watch(cx) {
+    const g = this.wgen = (this.wgen ?? 0) + 1; // a newer watch (another folder picked) ends this one
     cx.spawn(async cx => {
       try {
-        while (this.alive !== false) {
+        while (this.alive !== false && g === this.wgen) {
           this.watching = watchFolder(`${this.root}/openspec`);
           const paths = await this.watching;
-          if (this.alive === false) break;
+          if (this.alive === false || g !== this.wgen) break;
           this.reload(cx); // also when a reclaimed watch comes back empty
         }
       } catch {}
@@ -121,6 +123,21 @@ export default class OpenSpecBoard extends View {
   }
 
   close() { this.alive = false; this.watching?.cancel?.(); }
+
+  // Asks for the folder that holds openspec/ (picking openspec/ itself is fine too) and keeps it
+  // for this space, so the board and the status item read it from now on.
+  pickRoot(cx) {
+    cx.spawn(async cx => {
+      let dir = null;
+      try { dir = await pickFolder({ prompt: "Choose the folder that has openspec/" }); } catch {}
+      if (!dir) return;
+      dir = String(dir).replace(/\/+$/, "").replace(/\/openspec$/, "");
+      if (!(await ops.hasOpenspec(dir))) return void notify({ title: `${base(dir)} has no openspec/ folder`, body: "Choose the folder that contains openspec/.", level: "info" });
+      if (this.space) ops.remember(this.space, dir);
+      this.root = dir; this.data = null; this.sel = null;
+      this.watching?.cancel?.(); this.watch(cx); this.reload(cx); cx.notify();
+    });
+  }
 
   cards() { return this.data?.cards ?? []; }
   column(id) { return this.cards().filter(c => c.column === id); }
@@ -136,7 +153,8 @@ export default class OpenSpecBoard extends View {
     let body;
     if (!d) body = this.empty(t, "Reading OpenSpec…", []);
     else if (!this.root) body = this.empty(t, "No local project folder", ["The board reads openspec/ in this space's folder on this computer."]);
-    else if (d.none) body = this.empty(t, "No OpenSpec in this project", [`${base(this.root) || "This space"} has no openspec/ folder.`, "Start one with: openspec init"]);
+    else if (d.none) body = this.empty(t, "No OpenSpec found here", [`${base(this.root) || "This space"} has no openspec/ folder. If it's in a subfolder, choose it.`, "Or start one with: openspec init"],
+      ["os-pick", "Choose folder…", cx => this.pickRoot(cx)]);
     else if (d.error) body = this.empty(t, "OpenSpec couldn't be read", [d.error]);
     else body = h_flex().id("os-columns").flex_1().min_h(0).gap(10).p(14).bg(t.background).items_start()
       .children(COLUMNS.map(col => this.renderColumn(t, col)));
@@ -158,6 +176,7 @@ export default class OpenSpecBoard extends View {
     return [
       btn("os-new", "+ New proposal", "An agent writes it in a new tab; your current agent is left alone (N)", cx => this.openPropose(cx)),
       btn("os-refresh", "↻ Refresh", "Read OpenSpec again", cx => this.reload(cx)),
+      ...(this.space ? [btn("os-folder", "Folder…", "Read OpenSpec from another folder of this project (kept for this space)", cx => this.pickRoot(cx))] : []),
       btn("os-close", "Esc", "Close", () => closeOverlay(this.overlay)),
     ];
   }
@@ -168,10 +187,13 @@ export default class OpenSpecBoard extends View {
     return h_flex().flex_none().gap(12).child(item("done", "done")).child(item("current", "now")).child(item("skipped", "skipped")).child(item("todo", "not yet"));
   }
 
-  empty(t, title, lines) {
+  empty(t, title, lines, action = null) {
     return v_flex().flex_1().min_h(0).p(24).gap(6).items_center().justify_center().bg(t.background).text_size(12)
       .child(div().text_size(13).font_medium().text_color(t.muted).child(title))
-      .children(lines.map(l => div().max_w(520).text_center().text_color(t.dim).child(l)));
+      .children(lines.map(l => div().max_w(520).text_center().text_color(t.dim).child(l)))
+      .when(Boolean(action), el => el.child(h_flex().id(action[0]).mt(8).h(28).px(12).items_center().rounded(6).text_size(12)
+        .bg(t.accent).text_color(t.background).cursor_pointer().hover(s => s.opacity(0.85))
+        .on_click((_e, cx) => { cx.stop_propagation(); action[2](cx); }).child(action[1])));
   }
 
   renderColumn(t, col) {

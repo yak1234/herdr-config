@@ -24,9 +24,22 @@ export async function openspec(root, args, timeout = 20000) {
     .catch(e => ({ code: 1, stdout: "", stderr: String(e?.message ?? e) }));
 }
 
-export const root = () => spaces().find(s => s.active && !s.machine)?.folder ?? null;
+export const spaceFolder = () => spaces().find(s => s.active && !s.machine)?.folder ?? null;
+
+// A space whose folder has no openspec/ (it sits deeper, e.g. toska/creative-agent) can be pointed
+// at another folder from the board; the choice is kept per space folder. Shared by the status item
+// and the board (one mod, one localStorage).
+const PICKED = "openspec-board.folders";
+const picks = () => { try { return JSON.parse(localStorage.getItem(PICKED) ?? "{}") ?? {}; } catch { return {}; } };
+export const root = () => { const f = spaceFolder(); return f ? (picks()[f] ?? f) : null; };
+export function remember(space, dir) {
+  const p = picks();
+  if (dir && dir !== space) p[space] = dir; else delete p[space];
+  localStorage.setItem(PICKED, JSON.stringify(p));
+}
 
 const has = async (path) => (await exec("test", ["-d", path]).catch(() => ({ code: 1 }))).code === 0;
+export const hasOpenspec = dir => has(`${dir}/openspec`);
 
 // { cards, archived } | { none: true } | { error }
 export async function load(rootDir) {
