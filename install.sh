@@ -1,11 +1,12 @@
 #!/bin/sh
-# Copies this setup into ~/.config/herdr-app. Whatever it replaces is backed up first.
+# Sets up Herdr from this repo. Mods and the Claude skill are symlinked to the repo (edit them in
+# place, commit, push); keys, settings, layouts and themes are copied, because Herdr writes them.
+# Whatever this replaces is moved to ~/.config/herdr-app.backup-<date>.
 set -eu
 src=$(cd "$(dirname "$0")" && pwd)
 dst="$HOME/.config/herdr-app"
 backup="$HOME/.config/herdr-app.backup-$(date +%Y%m%d-%H%M%S)"
-mkdir -p "$dst/mods" "$dst/layouts" "$dst/themes"
-mkdir -p "$backup/mods" "$backup/layouts" "$backup/themes"
+mkdir -p "$dst/mods" "$dst/layouts" "$dst/themes" "$backup/mods" "$backup/layouts" "$backup/themes"
 for f in keys.json settings.json; do
   [ -e "$dst/$f" ] && cp "$dst/$f" "$backup/"
   cp "$src/$f" "$dst/"
@@ -19,16 +20,17 @@ for dir in layouts themes; do
 done
 for m in "$src"/mods/*/; do
   name=$(basename "$m")
-  [ -e "$dst/mods/$name" ] && cp -R "$dst/mods/$name" "$backup/mods/"
-  rm -rf "$dst/mods/$name"
-  cp -R "$m" "$dst/mods/$name"
+  if [ -L "$dst/mods/$name" ]; then rm "$dst/mods/$name"
+  elif [ -e "$dst/mods/$name" ]; then mv "$dst/mods/$name" "$backup/mods/"; fi
+  ln -s "$src/mods/$name" "$dst/mods/$name"
 done
-# The Claude Code skill that knows this setup.
 skill="$HOME/.claude/skills/herdr"
-if [ -d "$skill" ]; then mkdir -p "$backup/claude-skill"; cp -R "$skill" "$backup/claude-skill/"; fi
-mkdir -p "$skill"
-cp "$src"/claude-skill/herdr/* "$skill/"
-echo "Installed into $dst and $skill (old files backed up in $backup)."
+mkdir -p "$HOME/.claude/skills"
+if [ -L "$skill" ]; then rm "$skill"
+elif [ -e "$skill" ]; then mkdir -p "$backup/claude-skill"; mv "$skill" "$backup/claude-skill/"; fi
+ln -s "$src/claude-skill/herdr" "$skill"
+echo "Linked mods and the Claude skill to $src; copied keys, settings, layouts and themes into $dst."
+echo "Old files are in $backup."
 if command -v herdr-app >/dev/null 2>&1; then
   herdr-app do layout.switch '{"name":"herdr-ide"}' >/dev/null 2>&1 && echo "Switched to the herdr-ide layout." || echo "Open Herdr and pick the herdr-ide layout."
 else

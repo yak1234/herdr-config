@@ -73,7 +73,11 @@ The user may be typing in the window. Keep tab and layout switching to a minimum
 - Never test archiving on real projects: `cp -R <proj>/openspec <scratch>/x/` and `git init` there first.
 - Gotchas: openspec 1.12 archive errors are `{status:[{severity:"error",message}]}`; `Input.new(state)` not `Input(state)`; `InputState.new({placeholder})`, event "submit"; closures assigned in render aren't visible to command handlers (use methods); `tab.new {focus:false}` keeps the user's tab; Claude asks "trust this folder?" in a new folder before taking the task.
 
-## Backup repo (public): github.com/yak1234/herdr-config, local ~/Documents/herdr-config
+## The repo is the source (public): github.com/yak1234/herdr-config, at ~/Documents/herdr-config
 
-- Holds this skill (`claude-skill/herdr/`), keys.json, settings.json, layouts (herdr-ide, herdr-powertools), themes, and every mod not in installed.json except zed-* (Zed layout repo has no license: never publish those). `./install.sh` copies into ~/.config/herdr-app and ~/.claude/skills/herdr with a dated backup and runs `layout.switch herdr-ide`.
-- To update: copy changed files from ~/.config/herdr-app (and this skill folder) into the repo (skip *.bak*, progress.md, PLAN/DESIGN/mockup with project names), scan for home paths/emails, commit as yak1234 <73138225+yak1234@users.noreply.github.com>, push.
+- Since 2026-12-18 `~/.config/herdr-app/mods/<mod>` for our 27 mods and `~/.claude/skills/herdr` (this skill) are **symlinks into the repo**: edit them in place and the change is in git. Herdr loads symlinked mods fine. Never move the repo.
+- `keys.json`, `settings.json`, `layouts/*.json`, `themes/*.json` stay real files in ~/.config/herdr-app (Herdr writes them: options → settings.json, `layout.set` → the layout file, the escape hatch moves keys.json aside). `./save.sh` copies them into the repo.
+- After a change: `./save.sh` if keys/settings/layouts/themes changed, scan the diff for home paths and emails, then commit as yak1234 <73138225+yak1234@users.noreply.github.com> and push. `mods/*/DESIGN.md|PLAN.md|progress.md|mockup.html` are git-ignored (they name private projects).
+- Never add `zed-*` mods (no license). Herdr's shipped mods (installed.json) aren't in the repo.
+- A new mod: create it in `~/Documents/herdr-config/mods/<name>` and `ln -s` it into ~/.config/herdr-app/mods.
+- Backup of the pre-link folders: `~/.config/herdr-app.backup-20261218-230706-before-links`.

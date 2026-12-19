@@ -1,3 +1,9 @@
 .DS_Store
 *.bak*
 node_modules/
+
+# Local working notes (name private projects)
+mods/*/DESIGN.md
+mods/*/PLAN.md
+mods/*/progress.md
+mods/*/mockup.html
