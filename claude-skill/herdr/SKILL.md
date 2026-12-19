@@ -37,7 +37,7 @@ The user may be typing in the window. Keep tab and layout switching to a minimum
 
 ## This setup
 
-- Active layout: `herdr-ide`, a copy of `herdr-powertools` (github.com/stefanoginella/herdr-powertools, Apache-2.0, copied by hand without herdr-pkg and without spotify-mini). Since 2026-12-18: Files panel on the left (shown by default; the user wants it), **LazyVim** in a terminal pane in the middle, agent on the right. agent-follow is hidden. Keep the layout's `cloned_from` as its original object or the layout fails to apply.
+- Active layout: `herdr-ide`, a copy of `herdr-powertools` (github.com/stefanoginella/herdr-powertools, Apache-2.0, copied by hand without herdr-pkg and without spotify-mini). Since 2026-12-18: Files panel on the left (shown by default; the user wants it), **LazyVim** in a terminal pane in the middle, agent on the right, follow mode in the status bar. When changing the editor, move features over to it; never switch one off (hiding agent-follow on the LazyVim switch made the user lose follow mode). Keep the layout's `cloned_from` as its original object or the layout fails to apply.
 - `mods/editor-left` (0 px block in `status-row`) swaps a newly opened `file-editor` pane left of its neighbour, because `pane.split` only takes "right" or "down". `mods/open-folder` (Cmd+Shift+O) opens a folder as a space via `pickFolder`.
 - The user wants Neovim with **LazyVim** (`~/.config/nvim-lazyvim`; `~/.zshenv` exports `NVIM_APPNAME=nvim-lazyvim`, so plain `nvim` is LazyVim; AstroNvim stays in `~/.config/nvim`). Don't build more Vim features into Herdr mods. No Zed; old `zed-*` mods may still be installed locally: leave them out of anything published (that repo has no license).
 - Editor key: Cmd+Shift+E (and the tab bar's Editor button) runs `tabs-names.toggle-editor`, patched to open LazyVim (`sh -c 'cd <space folder>; exec env NVIM_APPNAME=nvim-lazyvim nvim'`) beside the focused pane, or jump between LazyVim and the other pane. It never closes Neovim. `mods/editor-left` then moves any new Neovim (program key `nvim`) or file-editor pane to the left. It also opens LazyVim automatically, once, in the first tab of each local project space (not home `~` spaces), skipping tabs that already have an editor or a split; opened tab ids are kept in its localStorage `lazyvim-opened`. Quitting with :q leaves it closed there.
@@ -57,7 +57,7 @@ The user may be typing in the window. Keep tab and layout switching to a minimum
 
 ## Our own mods
 
-- `mods/agent-follow` (status-bar block): while the shown tab's agent is working, opens each file it changes in the File Editor via shared `file-editor.open` (`keep`, `temporary`). Helper tests: copy the .js files to a scratch folder with `{"type":"module"}` and run `node --test`.
+- `mods/agent-follow` (status-bar block): while the shown tab's agent is working, opens each file it changes in the tab's LazyVim at the changed line (`lazyvimOpenArgs(tab, file, line)` through `sh.js`, which keeps Herdr's focus on the agent), or starts LazyVim beside the agent with the file and refocuses the agent. Clicking into LazyVim pauses it. Backup `main.js.bak-before-lazyvim`. Helper tests: copy the .js files to a scratch folder with `{"type":"module"}` and run `node --test`.
 
 ## Layout pitfalls
 
@@ -79,6 +79,11 @@ The user may be typing in the window. Keep tab and layout switching to a minimum
 - To back up: `cd ~/Documents/herdr-config && ./save.sh` (copies our 27 mods, keys, settings, layouts, themes and this skill into the repo and shows the diff), scan the diff for home paths and emails, then commit as yak1234 <73138225+yak1234@users.noreply.github.com> and push. `mods/*/DESIGN.md|PLAN.md|progress.md|mockup.html` are git-ignored (they name private projects).
 - `./install.sh` on another computer copies everything in (dated backup first) and runs `layout.switch herdr-ide`.
 - Never add `zed-*` mods (no license). Herdr's shipped mods (installed.json) aren't in the repo. A new mod of ours: also create `mods/<name>/` in the repo once, then save.sh keeps it in sync.
+
+## Agents seeing what you edit (2026-12-19)
+
+- Claude Code: `claudecode.nvim` in LazyVim (`~/.config/nvim-lazyvim/lua/plugins/claudecode.lua`) starts an IDE server with Neovim (lock files in `~/.claude/ide/*.lock`, one per LazyVim, with its workspace folder). `autoConnectIde: true` is set in `~/.claude.json`, but Claude only auto-connects if LazyVim was already running when Claude started; otherwise type `/ide` in Claude. Connected, Claude sees the selection and open file, and its diffs open in LazyVim (`Space a a` accept, `Space a d` deny).
+- Codex and Cursor have no Neovim IDE integration (their IDE extensions are VS Code family only). For them, follow mode is the integration.
 
 ## LazyVim and the Files panel: how opening works (rewritten 2026-12-18 after a bug)
 

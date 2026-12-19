@@ -1,11 +1,14 @@
 // Follow mode: while the shown tab's agent is working (any agent Herdr tracks), each file it changes
-// opens in that tab's File Editor (powertools) at the changed lines, and the keyboard stays with the
-// agent. Clicking into the editor pauses it; this status-bar button resumes it or turns it off.
+// opens in that tab's LazyVim at the changed line (through its socket, see lazyvim.js), and the
+// keyboard stays with the agent. A tab without LazyVim gets one beside the agent. Clicking into the
+// editor pauses it; this status-bar button resumes it or turns it off.
 // Design: DESIGN.md. Helpers: follow.js.
 import { View, div } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { agents, panes, spaces, focused, watchFolder, readTextFile, exec, run, setShared, theme, home, nextCommand, checking } from "herdr";
 import { changedLine, hunkLine, followTarget, candidates, tickets } from "./follow.js";
+import { isNvim, lazyvimArgv, lazyvimOpenArgs } from "./lazyvim.js";
+import { sh } from "./sh.js";
 
 const KEY = "agent-follow.v1", EDITOR = "file-editor", GAP = 700, BIG = 1024 * 1024;
 
@@ -33,7 +36,7 @@ export default class AgentFollow extends View {
     localStorage.setItem(KEY, JSON.stringify({ on: this.on, paused: this.paused }));
   }
 
-  editorOf(tab) { return panes().find(p => p.tab === tab && p.mod === EDITOR); }
+  editorOf(tab) { return panes().find(p => p.tab === tab && (isNvim(p) || p.mod === EDITOR)); }
 
   poll(cx) {
     const f = focused(), tab = f?.tab;
@@ -102,13 +105,18 @@ export default class AgentFollow extends View {
         line = hunkLine(d?.stdout ?? "") ?? 1;
       }
       if (text.length < BIG) { this.cache.set(path, text); if (this.cache.size > 200) this.cache.delete(this.cache.keys().next().value); }
-      setShared(`${EDITOR}.open`, { tab: target.tab, path, on: null, at: Date.now(), select: { line, start: 0, end: 0 }, keep: true, temporary: true });
       if (!this.editorOf(target.tab) && Date.now() > this.splitUntil) {
-        // Herdr focuses a new pane: give the keyboard back to the agent, and don't read that as you
-        // clicking into the editor. splitUntil stops a second split while the first appears.
-        this.splitUntil = this.quietUntil = Date.now() + 2000;
-        run("pane.split", { pane: target.agent.pane, direction: "right", mod: EDITOR, props: { tab: target.tab } });
+        // No LazyVim here: start one with the file at the line. Herdr focuses a new pane: give the
+        // keyboard back to the agent, and don't read that as you clicking into the editor.
+        // splitUntil stops a second launch while the first starts (later jumps wait for its socket).
+        this.splitUntil = this.quietUntil = Date.now() + 15000;
+        const folder = spaces().find(s => s.tabs?.some(t => t.id === target.tab))?.folder || target.cwd;
+        run("pane.split", { pane: target.agent.pane, direction: "right", argv: lazyvimArgv(folder, target.tab, path, line) });
         cx.timer.after(400, () => run("pane.focus", { pane: target.agent.pane }));
+        cx.timer.after(1500, () => run("pane.focus", { pane: target.agent.pane }));
+      } else {
+        // Opening a file through the socket doesn't move Herdr's focus: the agent keeps the keyboard.
+        sh(lazyvimOpenArgs(target.tab, path, line), { timeout: 15000 }).catch(() => {});
       }
       cx.notify();
     });

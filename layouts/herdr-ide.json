@@ -558,7 +558,7 @@
               "size": {
                 "px": 170
               },
-              "hidden": true
+              "hidden": false
             },
             {
               "id": "back-forward",

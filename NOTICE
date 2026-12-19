@@ -29,5 +29,7 @@ Changes made in this repository:
 - layouts/herdr-ide.json: derived from herdr-powertools.json (Files left,
   editor in the middle, agent on the right, OpenSpec status item).
 
+(agent-follow follows into LazyVim; sh.js in agent-follow is a copy of Power Tools' file-explorer/sh.js.)
+
 Written for this repository: agent-follow, code-symbols, editor-left,
 open-folder, openspec-board.
