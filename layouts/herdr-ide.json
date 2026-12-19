@@ -449,7 +449,8 @@
                   "padding": [
                     1,
                     0
-                  ]
+                  ],
+                  "hidden": true
                 },
                 {
                   "id": "main",
@@ -556,7 +557,8 @@
               },
               "size": {
                 "px": 170
-              }
+              },
+              "hidden": true
             },
             {
               "id": "back-forward",

@@ -130,8 +130,23 @@ export default class Tabs extends View {
   }
 
   // names: the editor restores its files from localStorage keyed by { tab }.
+  // Local change: the editor is LazyVim in a terminal on the left (mods/editor-left moves it).
+  // Opens it beside the focused pane, or jumps between it and the other pane. Never closes it,
+  // so unsaved buffers can't be lost: quit with :q.
   editorAction(tab, command) {
     const here = panes().filter(p => p.tab === tab);
+    const isNvim = p => /^n?vim$|neovim/i.test(p.program?.key ?? "") || /neovim/i.test(p.program?.name ?? "");
+    const nvim = here.find(isNvim);
+    if (nvim) {
+      const other = here.find(p => p.pane !== nvim.pane && p.focused === false && !isNvim(p));
+      if (command === "toggle-editor" && nvim.focused && other) return run("pane.focus", { pane: other.pane });
+      return run("pane.focus", { pane: nvim.pane });
+    }
+    const beside0 = here.find(p => p.focused) ?? here[0];
+    const folder = spaces().find(s => s.tabs?.some(t => t.id === tab))?.folder ?? beside0?.cwd ?? null;
+    if (beside0) return run("pane.split", { pane: beside0.pane, direction: "right",
+      argv: ["sh", "-c", 'cd "$1" 2>/dev/null; exec env NVIM_APPNAME=nvim-lazyvim nvim', "sh", folder ?? "."] });
+    return;
     const editor = here.find(p => p.mod === "file-editor");
     if (editor) {
       if (command === "open-editor") return run("pane.focus", { pane: editor.pane });
@@ -308,8 +323,7 @@ export default class Tabs extends View {
       const switching = this.space !== undefined;
       this.space = space.id;
       this.pending = null;
-      // Local change: a space opens with Files shown unless another panel was chosen there.
-      const want = enabled.has(stored) ? stored : enabled.has("files") ? "files" : null;
+      const want = enabled.has(stored) ? stored : null;
       if (switching && want !== now) {
         this.showPanel(want, cx);
         return;

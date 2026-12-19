@@ -28,21 +28,28 @@ AGENTS.md is long: list headings with `grep -n '^#'`, then read the sections you
 4. Verify: `herdr-app check <mod folder>`, `herdr-app status` (errors), then `herdr-app shot <file.png>` and look at the picture. A passing check does not prove the screen is right.
 5. Test the real interaction, such as switching tabs back and forth, not just the first state.
 
+**When troubleshooting, keep your view on the thing under test, not on the focus.** Herdr has one window focus, shared with the user, and it follows them. Anything that relies on focus acts on whatever they are looking at: `focused()`, `PaneInfo.focused`, commands with no pane/tab argument (e.g. `tabs-names.toggle-editor`), and `herdr-app shot`. So:
+- Name the target explicitly: pass `pane`, `tab` or `id` arguments; in debug code filter `panes()` by the test tab's id, never by `focused`.
+- Before trusting a screenshot or a focus-based command, check `herdr-app status` shows the test tab (`"tab"`). If it doesn't, the user has moved: wait, or retarget by id.
+- Checked 2026-12-18: this is how Herdr works, not a bug (the debug read the user's own Claude pane because they had switched tabs mid-test).
+
 The user may be typing in the window. Keep tab and layout switching to a minimum, close only tabs you created, and return to the tab they were on. Closing a terminal's tab ends its program.
 
 ## This setup
 
-- Active layout: `herdr-ide`, a copy of `herdr-powertools` (github.com/stefanoginella/herdr-powertools, Apache-2.0, copied by hand without herdr-pkg and without spotify-mini). Files panel on the left (300 px), editor in the middle, agent on the right. Keep the layout's `cloned_from` as its original object or the layout fails to apply.
+- Active layout: `herdr-ide`, a copy of `herdr-powertools` (github.com/stefanoginella/herdr-powertools, Apache-2.0, copied by hand without herdr-pkg and without spotify-mini). Since 2026-12-18 the editor is **LazyVim** in a terminal pane on the left, the agent on the right; the side panel (Files/Git/Search) and agent-follow are hidden by default. Keep the layout's `cloned_from` as its original object or the layout fails to apply.
 - `mods/editor-left` (0 px block in `status-row`) swaps a newly opened `file-editor` pane left of its neighbour, because `pane.split` only takes "right" or "down". `mods/open-folder` (Cmd+Shift+O) opens a folder as a space via `pickFolder`.
-- The user does not want Zed or Neovim. Build Vim/AstroNvim-style editing natively in Herdr mods. Old `zed-*` mods may still be installed locally; leave them out of anything published (that repo has no license).
+- The user wants Neovim with **LazyVim** (`~/.config/nvim-lazyvim`; `~/.zshenv` exports `NVIM_APPNAME=nvim-lazyvim`, so plain `nvim` is LazyVim; AstroNvim stays in `~/.config/nvim`). Don't build more Vim features into Herdr mods. No Zed; old `zed-*` mods may still be installed locally: leave them out of anything published (that repo has no license).
+- Editor key: Cmd+Shift+E (and the tab bar's Editor button) runs `tabs-names.toggle-editor`, patched to open LazyVim (`sh -c 'cd <space folder>; exec env NVIM_APPNAME=nvim-lazyvim nvim'`) beside the focused pane, or jump between LazyVim and the other pane. It never closes Neovim. `mods/editor-left` then moves any new Neovim (program key `nvim`) or file-editor pane to the left.
+- `pane.swap {direction}` only works on panes in the tab on screen (error "needs a pane in the shown tab"); `pane.swap {pane, target}` works on any tab.
 - Mod key handlers cannot be tested by posting macOS key events (no Accessibility permission). Use a mod's scripted command, or ask the user to press the keys.
 - Building a panel, pane, dialog or status item? Read `powertools-ui.md` (in this skill folder) first: where UIs live, shared-state requests, toolbar buttons, the look (sizes, theme tokens, icons, ui.js kits) and a new-panel recipe.
 
 ## Local changes to Power Tools mods (reapply after updating Power Tools)
 
 - `mods/file-explorer/main.js` `location()`: Files always shows the active space's folder.
-- `mods/tabs-names/main.js` `syncPanel()`: switching to a space shows the Files panel unless another panel was chosen there (stored per space in its localStorage `panels`).
-- `mods/file-editor`: Vim keys. `vim.js` is our own engine (pure, tested in `vim.test.js` with `node --test`); `vimkeys.js` maps keys, the Space menu and `:` commands; hooks in `main.js` (`vimKey` in `typed()`, `vimEscape` in the escape command, `vimStatus` in `statusBar()`). Palette "Editor: Vim Keys On/Off". Test without a keyboard: `herdr-app do "file-editor.vim-open /path"` (send twice if the editor is new; a new editor pane takes ~8 s to start), then `herdr-app do "file-editor.vim-keys j d d : w enter"`.
+- `mods/tabs-names/main.js` `editorAction()`: opens LazyVim instead of the File Editor (see above). Its earlier Files-by-default patch in `syncPanel()` was reverted 2026-12-18. Backup `main.js.bak-before-lazyvim`.
+- `mods/file-editor` (no longer the main editor; still opens from the Files panel): Vim keys. `vim.js` is our own engine (pure, tested in `vim.test.js` with `node --test`); `vimkeys.js` maps keys, the Space menu and `:` commands; hooks in `main.js` (`vimKey` in `typed()`, `vimEscape` in the escape command, `vimStatus` in `statusBar()`). Palette "Editor: Vim Keys On/Off". Test without a keyboard: `herdr-app do "file-editor.vim-open /path"` (send twice if the editor is new; a new editor pane takes ~8 s to start), then `herdr-app do "file-editor.vim-keys j d d : w enter"`.
 - `mods/file-editor`: go to definition (`symbols.js`: text-based symbols + ripgrep `defPattern`; methods `definition`, `symbolList`, `jumpTo`, `jumpBack`). Keys: Vim `gd`, `Ctrl-O`, `Space s`; F12 / Shift+F12 in keys.json. The picker is `mods/code-symbols`.
 - Each patched file has a `.bak-*` backup beside it locally.
 

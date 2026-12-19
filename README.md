@@ -1,7 +1,7 @@
 # herdr-config
 
-My [Herdr](https://herdr.dev) desktop setup: an IDE-like layout (files on the left, editor in the
-middle, agent on the right), Vim keys in the editor, and an OpenSpec kanban board.
+My [Herdr](https://herdr.dev) desktop setup: an IDE-like layout with [LazyVim](https://www.lazyvim.org) on
+the left and the agent on the right, and an OpenSpec kanban board.
 
 Built on [Herdr Power Tools](https://github.com/stefanoginella/herdr-powertools). See NOTICE for
 what came from where and what was changed.
@@ -58,9 +58,11 @@ Copy changed files from `~/.config/herdr-app` (and `~/.claude/skills/herdr`) bac
 | Mod | What it does |
 |---|---|
 | openspec-board | Cmd+Shift+K: OpenSpec changes as a kanban with each process step, drag to archive, "N to archive" in the status bar, New proposal in a fresh agent tab |
+| tabs-names | Power Tools tab bar; Cmd+Shift+E / the Editor button open LazyVim beside the agent (or jump between them) |
 | file-editor | Power Tools editor plus Vim keys (`Space` menu, `:w`, `gd`, `Ctrl-O`), F12 go to definition, Shift+F12 symbols |
 | code-symbols | The symbol / definition picker |
 | agent-follow | The editor follows the file the agent is editing |
-| editor-left, open-folder | Editor placement; Cmd+Shift+O opens a folder as a space |
+| editor-left, open-folder | Moves a new LazyVim (or file editor) pane to the left; Cmd+Shift+O opens a folder as a space |
 
-Needs: `rg` (ripgrep) for go to definition, `openspec` for the board.
+Needs: Neovim with a LazyVim config in `~/.config/nvim-lazyvim` (the editor key starts it with
+`NVIM_APPNAME=nvim-lazyvim`), `rg` (ripgrep) for go to definition, `openspec` for the board.
