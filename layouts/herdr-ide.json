@@ -450,7 +450,7 @@
                     1,
                     0
                   ],
-                  "hidden": true
+                  "hidden": false
                 },
                 {
                   "id": "main",

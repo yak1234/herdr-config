@@ -28,6 +28,7 @@ import { fileIcon, folderIcon } from "./icons.js";
 import * as ops from "./ops.js";
 import { formatShortcut } from "./shortcut.js";
 import { sh } from "./sh.js";
+import { lazyvimArgv, lazyvimSocket, isNvim } from "./lazyvim.js";
 
 const MOD = "file-explorer";
 // The mod that shows a file, one pane a tab, and what it reads in shared state (its header).
@@ -902,9 +903,29 @@ export default class Files extends View {
   // focused one (holdKeys()). Any other open takes the keyboard to the editor, as before.
   open(path, temporary = false, aside = false, cx = null) {
     if (!this.root) return;
+    // Local change: LazyVim is the editor. Files open in the tab's LazyVim (through its socket),
+    // or in a new LazyVim pane when the tab has none. Remote spaces keep the File Editor.
+    if (!this.on) return this.openInLazyVim(ops.under(this.root, path));
     const turn = this.opens = (this.opens ?? 0) + 1;
     ops.openPane(EDITOR, focused()?.tab, { path: ops.under(this.root, path), on: this.on ?? null, temporary, ...(aside ? { aside: true } : {}), ...(cx ? { keep: true } : {}) });
     if (cx) this.holdKeys(turn, cx);
+  }
+
+  openInLazyVim(file) {
+    const tab = focused()?.tab;
+    if (!tab) return;
+    const here = panes().filter(p => p.tab === tab);
+    const nvim = here.find(isNvim);
+    if (!nvim) {
+      const beside = here.find(p => p.focused) ?? here[0];
+      if (beside) run("pane.split", { pane: beside.pane, direction: "right", argv: lazyvimArgv(this.root, tab, file) });
+      return;
+    }
+    sh(["-c", 'nvim --server "$1" --remote "$2"', "sh", lazyvimSocket(tab), file], { timeout: 5000 })
+      .then(r => {
+        if (r?.code === 0) return run("pane.focus", { pane: nvim.pane });
+        notify({ title: "Couldn't open it in LazyVim", body: "This LazyVim was started before Files could talk to it. Save and quit it (:wq), then press Cmd+Shift+E to reopen it.", level: "error" });
+      }, e => notify({ title: "Couldn't open it in LazyVim", body: String(e?.message ?? e), level: "error" }));
   }
 
   // After a single click on a file: the keyboard back in the tree, at each of KEEP_AFTER ms after

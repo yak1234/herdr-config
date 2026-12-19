@@ -1,6 +1,7 @@
 // Modified from Herdr's `sheet-tabs` mod (version 0.1.21, Apache-2.0): see NOTICE at the repository root.
 // Changes marked "names:" include tab aliases, the Power Tools toolbar controls and the tab drag's feedback.
 
+import { lazyvimArgv } from "./lazyvim.js";
 import { View, div, svg, image, PathBuilder, Background } from "gpui-kit";
 import { Button, h_flex, v_flex, ScrollHandle } from "gpui-base";
 // names: appHome, readTextFile, focused, nextCommand and notify serve the Editor button and the key commands.
@@ -145,7 +146,7 @@ export default class Tabs extends View {
     const beside0 = here.find(p => p.focused) ?? here[0];
     const folder = spaces().find(s => s.tabs?.some(t => t.id === tab))?.folder ?? beside0?.cwd ?? null;
     if (beside0) return run("pane.split", { pane: beside0.pane, direction: "right",
-      argv: ["sh", "-c", 'cd "$1" 2>/dev/null; exec env NVIM_APPNAME=nvim-lazyvim nvim', "sh", folder ?? "."] });
+      argv: lazyvimArgv(folder ?? ".", tab) });
     return;
     const editor = here.find(p => p.mod === "file-editor");
     if (editor) {
@@ -323,7 +324,8 @@ export default class Tabs extends View {
       const switching = this.space !== undefined;
       this.space = space.id;
       this.pending = null;
-      const want = enabled.has(stored) ? stored : null;
+      // Local change: a space opens with Files shown unless another panel was chosen there.
+      const want = enabled.has(stored) ? stored : enabled.has("files") ? "files" : null;
       if (switching && want !== now) {
         this.showPanel(want, cx);
         return;

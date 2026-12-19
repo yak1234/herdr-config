@@ -6,11 +6,11 @@
 // Drawn as a 0 px block in the status row.
 import { View, div } from "gpui-kit";
 import { panes, spaces, run, checking, home } from "herdr";
+import { isNvim, lazyvimArgv } from "./lazyvim.js";
 
-const isNvim = p => /^n?vim$|neovim/i.test(p.program?.key ?? "") || /neovim/i.test(p.program?.name ?? "");
 const isEditor = p => p.mod === "file-editor" || isNvim(p);
 const OPENED = "lazyvim-opened"; // tab ids LazyVim was opened in automatically
-export const lazyvimArgv = folder => ["sh", "-c", 'cd "$1" 2>/dev/null; exec env NVIM_APPNAME=nvim-lazyvim nvim', "sh", folder];
+
 
 export default class EditorLeft extends View {
   init(_props, cx) {
@@ -47,7 +47,7 @@ export default class EditorLeft extends View {
       if (here.some(isEditor) || here.length > 1) continue; // already has an editor, or a split the user made
       const beside = here[0];
       if (!beside.terminal) continue; // a mod pane on its own
-      run("pane.split", { pane: beside.pane, direction: "right", argv: lazyvimArgv(s.folder) });
+      run("pane.split", { pane: beside.pane, direction: "right", argv: lazyvimArgv(s.folder, tab.id) });
     }
   }
 

@@ -20,8 +20,11 @@ Changes made in this repository:
 - file-editor: Vim keys (vim.js, vimkeys.js), go to definition and a symbol
   list (symbols.js), extra palette entries. Marked "Local addition".
 - file-explorer: always shows the space's own folder. Marked "Local change".
+- file-explorer: clicked files open in the tab's LazyVim. Marked "Local change".
 - tabs-names: the Editor action opens LazyVim in a terminal instead of the
   File Editor. Marked "Local change".
+- tabs-names: a space opens with the Files panel unless another panel was
+  chosen there. Marked "Local change".
 - editor-left: also moves new Neovim panes to the left.
 - layouts/herdr-ide.json: derived from herdr-powertools.json (Files left,
   editor in the middle, agent on the right, OpenSpec status item).

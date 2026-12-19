@@ -1,7 +1,7 @@
 # herdr-config
 
-My [Herdr](https://herdr.dev) desktop setup: an IDE-like layout with [LazyVim](https://www.lazyvim.org) on
-the left and the agent on the right, and an OpenSpec kanban board.
+My [Herdr](https://herdr.dev) desktop setup: an IDE-like layout: Files on the left, [LazyVim](https://www.lazyvim.org) in the
+middle (clicked files open in it), the agent on the right, and an OpenSpec kanban board.
 
 Built on [Herdr Power Tools](https://github.com/stefanoginella/herdr-powertools). See NOTICE for
 what came from where and what was changed.
