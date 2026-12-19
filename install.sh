@@ -28,11 +28,22 @@ skill="$HOME/.claude/skills/herdr"
 if [ -d "$skill" ]; then mkdir -p "$backup/claude-skill"; cp -R "$skill" "$backup/claude-skill/"; fi
 mkdir -p "$skill"
 cp "$src"/claude-skill/herdr/* "$skill/"
-# LazyVim helper: send a selection to the agent beside it (only if a LazyVim config exists).
-lv="$HOME/.config/nvim-lazyvim/lua/plugins"
-if [ -d "$lv" ]; then
-  [ -e "$lv/herdr-agent.lua" ] && cp "$lv/herdr-agent.lua" "$backup/"
-  cp "$src/nvim/lua/plugins/herdr-agent.lua" "$lv/"
+# LazyVim helpers (only if a LazyVim config exists): send a selection to the agent beside it,
+# and LaTeX writing with a Bookokrat PDF pane.
+nv="$HOME/.config/nvim-lazyvim"
+if [ -d "$nv/lua/plugins" ]; then
+  mkdir -p "$backup/nvim" "$nv/bin"
+  for f in lua/plugins/herdr-agent.lua lua/plugins/herdr-latex.lua lua/herdr_latex.lua bin/herdr-tex-jump; do
+    [ -e "$nv/$f" ] && cp "$nv/$f" "$backup/nvim/"
+    cp "$src/nvim/$f" "$nv/$f"
+  done
+  chmod +x "$nv/bin/herdr-tex-jump"
+  # Bookokrat's Ctrl+click jumps back to the source through herdr-tex-jump, unless one is set.
+  bk="$HOME/.config/bookokrat/config.yaml"
+  if [ -f "$bk" ] && grep -q '^synctex_editor: null' "$bk"; then
+    cp "$bk" "$backup/bookokrat-config.yaml"
+    sed -i.tmp "s|^synctex_editor: null|synctex_editor: \"$nv/bin/herdr-tex-jump {file} {line}\"|" "$bk" && rm -f "$bk.tmp"
+  fi
 fi
 echo "Installed into $dst and $skill (old files backed up in $backup)."
 if command -v herdr-app >/dev/null 2>&1; then

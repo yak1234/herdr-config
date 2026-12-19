@@ -14,5 +14,8 @@ for m in "$repo"/mods/*/; do
     --exclude DESIGN.md --exclude PLAN.md --exclude progress.md --exclude mockup.html "$src/mods/$name/" "$m"
 done
 rsync -a --delete --exclude '*.bak*' "$HOME/.claude/skills/herdr/" "$repo/claude-skill/herdr/"
-[ -f "$HOME/.config/nvim-lazyvim/lua/plugins/herdr-agent.lua" ] && cp "$HOME/.config/nvim-lazyvim/lua/plugins/herdr-agent.lua" "$repo/nvim/lua/plugins/"
+mkdir -p "$repo/nvim/lua/plugins" "$repo/nvim/bin"
+for f in lua/plugins/herdr-agent.lua lua/plugins/herdr-latex.lua lua/herdr_latex.lua bin/herdr-tex-jump; do
+  [ -f "$HOME/.config/nvim-lazyvim/$f" ] && cp "$HOME/.config/nvim-lazyvim/$f" "$repo/nvim/$f"
+done
 cd "$repo" && git status --short

@@ -81,6 +81,13 @@ The user may be typing in the window. Keep tab and layout switching to a minimum
 - `./install.sh` on another computer copies everything in (dated backup first) and runs `layout.switch herdr-ide`.
 - Never add `zed-*` mods (no license). Herdr's shipped mods (installed.json) aren't in the repo. A new mod of ours: also create `mods/<name>/` in the repo once, then save.sh keeps it in sync.
 
+## LaTeX writing (2026-12-19)
+
+- `~/.config/nvim-lazyvim/lua/herdr_latex.lua` + `lua/plugins/herdr-latex.lua` + `bin/herdr-tex-jump` (repo `nvim/`). Replaces AstroNvim's `latex_writer.lua`/`cmux_pdf.lua` (kept in `~/.config/nvim/lua`).
+- `Space v w` (`:LatexWriter`/`:LatexWriterOff`): vimtex continuous compile; after the first good compile Bookokrat opens via `pane.split` + `pane.swap` (no pane.move exists): with [nvim | agent] it splits the agent down, swaps PDF↔nvim, then agent↔nvim → [PDF | nvim over agent]. Closing reverses with two swaps first, so off leaves [nvim | agent]. Pane ids are looked up again (by terminal, from `herdr-app ls` spaces[].tabs[].terminals[]) after every swap. Bookokrat starts with `sleep 1` so it measures its final pane.
+- Bookokrat (0.3.14) facts: file watching starts off and isn't saved; with `zen_hide_border: true` the screen has no text, so the module shows the border (Space b), reads the title via `hc read` (`[SyncTeX: watching]`), presses Space w if needed, hides it. `terminal.send_key` takes ONE key per call. Fit width `Z` sent in the first ~10 s comes out too wide whatever the timing: it's the `Space v f` key (twice if needed). Forward search: `bookokrat --synctex-forward L:C:FILE PDF`. Inverse: config `synctex_editor` → herdr-tex-jump finds the LazyVim socket with the file and calls `herdr_latex.jump`.
+- Herdr panes show Kitty graphics, so Bookokrat works in a plain pane. Test project: `~/Documents/herdr-testing/paper/paper.tex`.
+
 ## Agents seeing what you edit (2026-12-19)
 
 - Claude Code: `claudecode.nvim` in LazyVim (`~/.config/nvim-lazyvim/lua/plugins/claudecode.lua`) starts an IDE server with Neovim (lock files in `~/.claude/ide/*.lock`, one per LazyVim, with its workspace folder). `autoConnectIde: true` is set in `~/.claude.json`, but Claude only auto-connects if LazyVim was already running when Claude started; otherwise type `/ide` in Claude. Connected, Claude sees the selection and open file, and its diffs open in LazyVim (`Space a a` accept, `Space a d` deny).

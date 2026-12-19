@@ -67,6 +67,7 @@ ignored by git.
 | openspec-board | Cmd+Shift+K: OpenSpec changes as a kanban with each process step, drag to archive, "N to archive" in the status bar, New proposal in a fresh agent tab |
 | tabs-names | Power Tools tab bar; Cmd+Shift+E / the Editor button open LazyVim beside the agent (or jump between them) |
 | file-editor | Power Tools editor plus Vim keys (`Space` menu, `:w`, `gd`, `Ctrl-O`), F12 go to definition, Shift+F12 symbols |
+| nvim/…/herdr-latex.lua, herdr_latex.lua, bin/herdr-tex-jump | LaTeX writing: `Space v w` in a `.tex` file compiles continuously (vimtex) and opens the PDF in Bookokrat on the left, with the agent moved under LazyVim (Files │ PDF │ LazyVim over agent). The PDF follows the cursor; Ctrl+click in it jumps to the source. `Space v f` fits the page width (press twice if still wide). Needs `bookokrat`, a TeX install with latexmk, and LazyVim's lang.tex extra |
 | nvim/…/herdr-agent.lua | LazyVim: `Space a x` sends the selection (or line) to the agent beside it in Herdr (Codex, Claude, Pi), `Space a X` the file; pasted, not submitted |
 | code-symbols | The symbol / definition picker |
 | agent-follow | The editor follows the file the agent is editing |

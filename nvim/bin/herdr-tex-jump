@@ -1,0 +1,17 @@
+#!/bin/sh
+# Bookokrat inverse search (Ctrl+click in the PDF): put the cursor on LINE of FILE in the LazyVim
+# that has FILE open. Each LazyVim in Herdr listens on /tmp/herdr-nvim-<tab>.sock.
+# Set in ~/.config/bookokrat/config.yaml:
+#   synctex_editor: "<this script> {file} {line}"
+file=$1
+line=$2
+case "$line" in '' | *[!0-9]*) exit 2 ;; esac
+q=$(printf %s "$file" | sed "s/'/''/g")
+for s in /tmp/herdr-nvim-*.sock; do
+  [ -S "$s" ] || continue
+  has=$(nvim --clean --headless --server "$s" --remote-expr "bufnr('$q')" 2>/dev/null </dev/null)
+  case "$has" in '' | -1) continue ;; esac
+  nvim --clean --headless --server "$s" --remote-expr "v:lua.require'herdr_latex'.jump('$q', $line)" >/dev/null 2>&1 </dev/null
+  exit 0
+done
+exit 1
