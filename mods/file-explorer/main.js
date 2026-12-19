@@ -28,7 +28,7 @@ import { fileIcon, folderIcon } from "./icons.js";
 import * as ops from "./ops.js";
 import { formatShortcut } from "./shortcut.js";
 import { sh } from "./sh.js";
-import { lazyvimArgv, lazyvimSocket, isNvim } from "./lazyvim.js";
+import { lazyvimArgv, lazyvimOpenArgs, isNvim } from "./lazyvim.js";
 
 const MOD = "file-explorer";
 // The mod that shows a file, one pane a tab, and what it reads in shared state (its header).
@@ -916,16 +916,25 @@ export default class Files extends View {
     if (!tab) return;
     const here = panes().filter(p => p.tab === tab);
     const nvim = here.find(isNvim);
-    if (!nvim) {
+    this.lazyStarting ??= {};
+    const starting = Date.now() - (this.lazyStarting[tab] ?? 0) < 15000;
+    if (!nvim && !starting) {
+      // No LazyVim in this tab: start one with the file. Clicks in the next seconds wait for it.
+      this.lazyStarting[tab] = Date.now();
       const beside = here.find(p => p.focused) ?? here[0];
       if (beside) run("pane.split", { pane: beside.pane, direction: "right", argv: lazyvimArgv(this.root, tab, file) });
       return;
     }
-    sh(["-c", 'nvim --server "$1" --remote "$2"', "sh", lazyvimSocket(tab), file], { timeout: 5000 })
-      .then(r => {
-        if (r?.code === 0) return run("pane.focus", { pane: nvim.pane });
-        notify({ title: "Couldn't open it in LazyVim", body: "This LazyVim was started before Files could talk to it. Save and quit it (:wq), then press Cmd+Shift+E to reopen it.", level: "error" });
-      }, e => notify({ title: "Couldn't open it in LazyVim", body: String(e?.message ?? e), level: "error" }));
+    sh(lazyvimOpenArgs(tab, file), { timeout: 15000 }).then(r => {
+      if (r?.code === 0) {
+        const now = panes().find(p => p.tab === tab && isNvim(p));
+        if (now) run("pane.focus", { pane: now.pane });
+        return;
+      }
+      if (this.lazyNoticeAt && Date.now() - this.lazyNoticeAt < 10000) return; // one notice, not one per click
+      this.lazyNoticeAt = Date.now();
+      notify({ title: "Couldn't open it in LazyVim", body: "This tab's LazyVim isn't reachable (it was started before Files could talk to it). Save and quit it (:wq), then click the file again.", level: "error" });
+    }, e => notify({ title: "Couldn't open it in LazyVim", body: String(e?.message ?? e), level: "error" }));
   }
 
   // After a single click on a file: the keyboard back in the tree, at each of KEEP_AFTER ms after

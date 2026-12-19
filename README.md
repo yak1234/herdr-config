@@ -14,12 +14,10 @@ cd herdr-config
 ./install.sh
 ```
 
-The repo is the real home of the setup, so keep the clone where it is (moving it breaks the links).
-`install.sh` symlinks `mods/*` into `~/.config/herdr-app/mods/` and `claude-skill/herdr` into
-`~/.claude/skills/herdr`, and copies `keys.json`, `settings.json`, `layouts/` and `themes/` (Herdr
-writes those itself, so they can't be links). Anything it replaces goes to
-`~/.config/herdr-app.backup-<date>`. Mods that ship with Herdr are not included; the app installs
-those itself.
+The script copies `keys.json`, `settings.json`, `layouts/`, `themes/` and `mods/` into
+`~/.config/herdr-app` and the skill into `~/.claude/skills/herdr`, backing up anything it replaces
+to `~/.config/herdr-app.backup-<date>`. Mods that ship with Herdr are not included; the app
+installs those itself.
 
 `claude-skill/herdr/` is a Claude Code skill that
 knows this setup (how to change layouts and mods, the local Power Tools patches, how to test).
@@ -36,9 +34,7 @@ Set up my Herdr desktop app from https://github.com/yak1234/herdr-config.
    NOTICE and install.sh before running anything.
 2. Check Herdr is installed: `herdr-app status`. If it is not, stop and tell me to install it
    from https://herdr.dev and open it once.
-3. Run ./install.sh. It links the mods and the Claude skill to the clone (so keep the clone at
-   ~/Documents/herdr-config), copies keys, settings, layouts and themes, and backs up whatever
-   it replaces to ~/.config/herdr-app.backup-<date>.
+3. Run ./install.sh. It backs up whatever it replaces to ~/.config/herdr-app.backup-<date>.
 4. Check every mod loads: run `herdr-app check ~/.config/herdr-app/mods/<name>` for each folder in
    the repo's mods/, then `herdr-app status` and confirm "errors" is empty. If a mod fails because
    this Herdr version differs, read ~/.config/herdr-app/AGENTS.md and herdr.d.ts and fix only that
@@ -56,10 +52,8 @@ Don't push to the repo, don't delete the backup, and don't touch Herdr's own mod
 
 ## Save changes
 
-Edits to mods and the skill already happen inside this repo. For keys, settings, layouts and
-themes, run `./save.sh` first (it copies them in and shows what changed). Then:
-
 ```sh
+./save.sh            # copies the live mods, keys, settings, layouts, themes and the skill in
 git add -A && git commit -m "what changed" && git push
 ```
 

@@ -73,11 +73,16 @@ The user may be typing in the window. Keep tab and layout switching to a minimum
 - Never test archiving on real projects: `cp -R <proj>/openspec <scratch>/x/` and `git init` there first.
 - Gotchas: openspec 1.12 archive errors are `{status:[{severity:"error",message}]}`; `Input.new(state)` not `Input(state)`; `InputState.new({placeholder})`, event "submit"; closures assigned in render aren't visible to command handlers (use methods); `tab.new {focus:false}` keeps the user's tab; Claude asks "trust this folder?" in a new folder before taking the task.
 
-## The repo is the source (public): github.com/yak1234/herdr-config, at ~/Documents/herdr-config
+## Backup repo (public): github.com/yak1234/herdr-config, at ~/Documents/herdr-config
 
-- Since 2026-12-18 `~/.config/herdr-app/mods/<mod>` for our 27 mods and `~/.claude/skills/herdr` (this skill) are **symlinks into the repo**: edit them in place and the change is in git. Herdr loads symlinked mods fine. Never move the repo.
-- `keys.json`, `settings.json`, `layouts/*.json`, `themes/*.json` stay real files in ~/.config/herdr-app (Herdr writes them: options → settings.json, `layout.set` → the layout file, the escape hatch moves keys.json aside). `./save.sh` copies them into the repo.
-- After a change: `./save.sh` if keys/settings/layouts/themes changed, scan the diff for home paths and emails, then commit as yak1234 <73138225+yak1234@users.noreply.github.com> and push. `mods/*/DESIGN.md|PLAN.md|progress.md|mockup.html` are git-ignored (they name private projects).
-- Never add `zed-*` mods (no license). Herdr's shipped mods (installed.json) aren't in the repo.
-- A new mod: create it in `~/Documents/herdr-config/mods/<name>` and `ln -s` it into ~/.config/herdr-app/mods.
-- Backup of the pre-link folders: `~/.config/herdr-app.backup-20261218-230706-before-links`.
+- The live files are real folders in ~/.config/herdr-app and ~/.claude/skills/herdr. **Never symlink mods into the repo**: tried 2026-12-18 and reverted the same day. Herdr loaded the linked mods but edits to them stopped taking effect (no hot reload), so the app ran stale code.
+- To back up: `cd ~/Documents/herdr-config && ./save.sh` (copies our 27 mods, keys, settings, layouts, themes and this skill into the repo and shows the diff), scan the diff for home paths and emails, then commit as yak1234 <73138225+yak1234@users.noreply.github.com> and push. `mods/*/DESIGN.md|PLAN.md|progress.md|mockup.html` are git-ignored (they name private projects).
+- `./install.sh` on another computer copies everything in (dated backup first) and runs `layout.switch herdr-ide`.
+- Never add `zed-*` mods (no license). Herdr's shipped mods (installed.json) aren't in the repo. A new mod of ours: also create `mods/<name>/` in the repo once, then save.sh keeps it in sync.
+
+## LazyVim and the Files panel: how opening works (rewritten 2026-12-18 after a bug)
+
+- `lazyvim.js` (copied into editor-left, tabs-names, file-explorer; keep identical): `lazyvimArgv(folder, tab, file)` starts LazyVim with `--listen /tmp/herdr-nvim-<tab>.sock`; if a LazyVim already answers there it sends the file and starts nothing; it only removes a socket nothing answers on. `lazyvimOpenArgs(tab, file)` (for sh()) waits up to ~12 s for the socket, then opens the file with `--remote-expr "execute('drop ' . fnameescape(...))"`.
+- Never use `nvim --remote`: when the socket doesn't answer it quietly starts a hidden Neovim that hangs (the "sh took longer than 5 s" toasts). And never `rm -f` a socket unconditionally: a second launch during startup deleted the first LazyVim's socket, leaving it unreachable.
+- file-explorer `openInLazyVim()` treats a tab where it started LazyVim in the last 15 s as starting (no second launch) and shows at most one error notice per 10 s.
+- Test these scripts outside the window: import lazyvim.js in node and run them against `nvim --clean --headless --listen <test socket>`.
